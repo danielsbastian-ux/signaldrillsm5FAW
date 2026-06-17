@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signal Drills – Part 3 | ELLE 2208</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap');
+  :root {
+    --primary:#5B3FBF; --primary-light:#8B6FD9; --accent:#F5A623;
+    --bg:#0B0D1A; --card:#151928; --card2:#1D2235;
+    --border:#272D45; --text:#E2E8FF; --muted:#7A84A8;
+    --success:#2ECC8E; --error:#EF5555; --warning:#F5A623;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 30% 30%,rgba(91,63,191,0.15) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 70% 70%,rgba(245,166,35,0.07) 0%,transparent 50%);pointer-events:none;z-index:0;}
+
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .star{position:absolute;width:2px;height:2px;border-radius:50%;background:white;opacity:0;animation:twinkle var(--d,4s) var(--delay,0s) infinite ease-in-out;}
+  @keyframes twinkle{0%,100%{opacity:0}50%{opacity:var(--op,0.5)}}
+
+  /* Landing */
+  #landing{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:var(--bg);flex-direction:column;gap:1.5rem;padding:2rem;}
+  .logo-anim{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:700;background:linear-gradient(135deg,var(--primary-light),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:pulse-text 3s ease-in-out infinite;text-align:center;}
+  @keyframes pulse-text{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+  .landing-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2.5rem;width:100%;max-width:460px;position:relative;overflow:hidden;}
+  .landing-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--accent),var(--primary));background-size:200%;animation:shimmer 3s linear infinite;}
+  @keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+  .landing-card h2{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;margin-bottom:1.5rem;}
+  .field-group{margin-bottom:1.2rem;}
+  .field-group label{display:block;font-size:0.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem;}
+  .field-group input{width:100%;padding:0.7rem 1rem;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:1rem;font-family:'Inter',sans-serif;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+  .field-group input:focus{border-color:var(--primary-light);box-shadow:0 0 0 3px rgba(139,111,217,0.2);}
+  .btn-start{width:100%;padding:0.85rem;background:linear-gradient(135deg,var(--primary),var(--primary-light));border:none;border-radius:12px;color:white;font-size:1rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;margin-top:0.5rem;}
+  .btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(91,63,191,0.4);}
+
+  /* Cheat overlay */
+  #cheat-overlay{display:none;position:fixed;inset:0;background:var(--bg);z-index:500;align-items:center;justify-content:center;flex-direction:column;gap:1rem;text-align:center;padding:2rem;}
+  #cheat-overlay.show{display:flex;}
+  .cheat-icon{font-size:4rem;}
+  .cheat-count{background:var(--error);color:white;border-radius:20px;padding:0.3rem 1rem;font-size:0.85rem;font-weight:700;}
+
+  /* App */
+  #app{display:none;position:relative;z-index:1;max-width:860px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+  #app.show{display:block;}
+
+  .header-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1rem 1.5rem;margin-bottom:2rem;gap:1rem;flex-wrap:wrap;}
+  .header-title{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;}
+  .header-sub{font-size:0.78rem;color:var(--muted);}
+  .timer-box{display:flex;align-items:center;gap:0.5rem;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:0.5rem 1rem;font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;min-width:90px;justify-content:center;}
+  .timer-box.warning{border-color:var(--warning);color:var(--warning);}
+  .timer-box.danger{border-color:var(--error);color:var(--error);animation:flash 0.5s ease-in-out infinite;}
+  @keyframes flash{0%,100%{opacity:1}50%{opacity:0.5}}
+  .student-badge{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:0.4rem 0.9rem;font-size:0.82rem;color:var(--muted);}
+  .student-badge strong{color:var(--text);}
+
+  .section-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.8rem;margin-bottom:1.5rem;position:relative;overflow:hidden;animation:fadeInUp 0.4s ease both;}
+  .section-card:nth-child(2){animation-delay:0.1s;}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .section-header{display:flex;align-items:center;gap:0.8rem;margin-bottom:1.2rem;}
+  .section-badge{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:white;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:0.25rem 0.7rem;border-radius:20px;}
+  .section-title{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600;}
+
+  /* Gap fill */
+  .passage-box{background:var(--card2);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:1.2rem 1.4rem;margin:1rem 0;font-size:0.9rem;line-height:2.2;}
+  .passage-box strong{display:block;margin-bottom:0.7rem;color:var(--accent);}
+  .blank-select{background:var(--bg);border:2px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.9rem;padding:0.25rem 0.5rem;cursor:pointer;outline:none;transition:border-color 0.2s;-webkit-appearance:none;appearance:none;}
+  .blank-select:focus{border-color:var(--primary-light);}
+  .blank-select.answered{border-color:var(--primary-light);background:rgba(91,63,191,0.15);}
+
+  .word-bank{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;padding:0.8rem;background:var(--card2);border-radius:10px;border:1px solid var(--border);}
+  .word-chip{background:rgba(245,166,35,0.15);border:1px solid rgba(245,166,35,0.35);border-radius:20px;padding:0.25rem 0.8rem;font-size:0.85rem;color:var(--accent);font-style:italic;}
+
+  /* Scramble */
+  .sentence-pool{display:flex;flex-direction:column;gap:0.6rem;margin:1rem 0;}
+  .sentence-item{display:flex;align-items:flex-start;gap:0.8rem;background:var(--card2);border:2px solid var(--border);border-radius:10px;padding:0.75rem 1rem;cursor:grab;transition:border-color 0.2s,box-shadow 0.2s;user-select:none;}
+  .sentence-item:hover{border-color:var(--primary-light);box-shadow:0 4px 12px rgba(91,63,191,0.2);}
+  .sentence-item.selected{border-color:var(--accent);background:rgba(245,166,35,0.08);}
+  .sentence-item.in-order{border-color:var(--success);background:rgba(46,204,142,0.07);}
+  .sentence-item.dragging-item{opacity:0.4;}
+  .sent-letter{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--primary);color:white;font-weight:700;font-size:0.8rem;flex-shrink:0;}
+  .sent-text{font-size:0.88rem;line-height:1.6;flex:1;}
+
+  .order-slots{display:flex;flex-direction:column;gap:0.6rem;margin-top:1rem;}
+  .order-slot{min-height:56px;background:var(--card2);border:2px dashed var(--border);border-radius:10px;padding:0.5rem 0.8rem;display:flex;align-items:center;gap:0.7rem;transition:border-color 0.2s;font-size:0.85rem;cursor:pointer;}
+  .order-slot.occupied{border-style:solid;border-color:var(--primary-light);}
+  .order-slot.drag-over{border-color:var(--accent);background:rgba(245,166,35,0.08);}
+  .slot-num{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--border);color:var(--muted);font-size:0.75rem;font-weight:700;flex-shrink:0;}
+  .slot-remove{margin-left:auto;color:var(--muted);font-size:1rem;cursor:pointer;padding:0 4px;}
+  .slot-remove:hover{color:var(--error);}
+
+  /* Instruction text */
+  .instr{font-size:0.85rem;color:var(--muted);margin-bottom:0.8rem;line-height:1.6;}
+
+  /* Submit */
+  .submit-area{text-align:center;margin-top:2rem;}
+  .btn-submit{padding:0.9rem 3.5rem;background:linear-gradient(135deg,var(--primary),var(--primary-light));border:none;border-radius:12px;color:white;font-size:1rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;letter-spacing:0.05em;}
+  .btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(91,63,191,0.5);}
+
+  /* Modal */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(11,13,26,0.85);z-index:300;align-items:center;justify-content:center;padding:1rem;}
+  .modal-overlay.show{display:flex;}
+  .modal-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;max-width:400px;width:100%;text-align:center;}
+  .modal-card h3{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;margin-bottom:0.5rem;}
+  .modal-card p{font-size:0.88rem;color:var(--muted);margin-bottom:1.5rem;}
+  .modal-btns{display:flex;gap:1rem;justify-content:center;}
+  .btn-yes{padding:0.7rem 2rem;background:linear-gradient(135deg,var(--primary),var(--primary-light));border:none;border-radius:10px;color:white;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;font-size:0.95rem;transition:transform 0.15s;}
+  .btn-yes:hover{transform:scale(1.04);}
+  .btn-no{padding:0.7rem 2rem;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;font-size:0.95rem;transition:border-color 0.15s;}
+  .btn-no:hover{border-color:var(--primary-light);color:var(--text);}
+
+  /* Results */
+  #results{display:none;position:relative;z-index:1;max-width:860px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+  #results.show{display:block;}
+  .results-header{text-align:center;margin-bottom:2rem;animation:fadeInUp 0.5s ease both;}
+  .results-header h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.5rem,4vw,2rem);background:linear-gradient(135deg,var(--primary-light),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.4rem;}
+  .score-circle{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--primary) var(--pct,0%),var(--card2) var(--pct,0%));display:flex;align-items:center;justify-content:center;margin:1.5rem auto;position:relative;}
+  .score-circle::before{content:'';width:90px;height:90px;border-radius:50%;background:var(--card);position:absolute;}
+  .score-circle span{position:relative;z-index:1;font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;}
+  .result-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:1rem;animation:fadeInUp 0.4s ease both;}
+  .result-item-header{display:flex;align-items:center;gap:0.7rem;margin-bottom:0.8rem;}
+  .result-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;}
+  .result-badge.correct{background:rgba(46,204,142,0.2);color:var(--success);border:1px solid rgba(46,204,142,0.4);}
+  .result-badge.partial{background:rgba(245,166,35,0.2);color:var(--warning);border:1px solid rgba(245,166,35,0.4);}
+  .result-badge.incorrect{background:rgba(239,85,85,0.2);color:var(--error);border:1px solid rgba(239,85,85,0.4);}
+  .result-label{font-size:0.85rem;font-weight:500;}
+  .correct-ans{font-size:0.82rem;color:var(--success);margin-top:0.5rem;padding:0.5rem 0.8rem;background:rgba(46,204,142,0.08);border-radius:8px;}
+  .student-ans{font-size:0.85rem;background:var(--card2);border-radius:8px;padding:0.6rem 0.8rem;margin-top:0.5rem;}
+  .student-ans em{color:var(--muted);font-style:normal;}
+  .progress-bar{height:4px;background:var(--card2);border-radius:2px;margin:0.4rem 0;}
+  .progress-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--primary),var(--primary-light));transition:width 1s ease;}
+  .warn-banner{display:none;background:rgba(245,166,35,0.12);border:1px solid rgba(245,166,35,0.4);border-radius:10px;padding:0.8rem 1rem;font-size:0.88rem;color:var(--warning);margin-bottom:1rem;text-align:center;}
+  .warn-banner.show{display:block;animation:fadeInUp 0.3s ease;}
+  @media(max-width:600px){.header-bar{flex-direction:column;align-items:flex-start;}}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- Cheat overlay -->
+<div id="cheat-overlay">
+  <div class="cheat-icon">⚠️</div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.6rem;">Stay focused!</h2>
+  <p style="color:var(--muted);max-width:380px;">Tab switching or window minimizing is not allowed during this assessment.</p>
+  <div class="cheat-count" id="cheat-count">Violation #1</div>
+  <button class="btn-submit" onclick="dismissCheat()" style="padding:0.7rem 2rem;margin-top:0.5rem;">Return to Assessment</button>
+</div>
+
+<!-- Landing -->
+<div id="landing">
+  <div class="logo-anim">ELLE 2208 ✦</div>
+  <div style="text-align:center;color:var(--muted);font-size:0.9rem;">Foundation of Academic Writing — Meeting 5</div>
+  <div class="landing-card">
+    <h2>✏️ Signal Drills — Part 3</h2>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem;">Activity A: Gap-Fill · Activity B: Paragraph Reconstruction<br>Time allowed: 20 minutes</p>
+    <div class="field-group">
+      <label>Full Name</label>
+      <input type="text" id="input-name" placeholder="Enter your full name" autocomplete="off">
+    </div>
+    <div class="field-group">
+      <label>Student ID</label>
+      <input type="text" id="input-id" placeholder="Enter your student ID" autocomplete="off">
+    </div>
+    <button class="btn-start" onclick="startAssessment()">Start Assessment →</button>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <div class="header-bar">
+    <div>
+      <div class="header-title">Signal Drills — Part 3</div>
+      <div class="header-sub">ELLE 2208 · Meeting 5 · Activity A &amp; B</div>
+    </div>
+    <div class="student-badge" id="student-badge">Student</div>
+    <div class="timer-box" id="timer">20:00</div>
+  </div>
+
+  <div class="warn-banner" id="warn-banner">⚠️ Please complete all blanks and arrange all sentences before submitting.</div>
+
+  <!-- Activity A -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-badge">Activity A</span>
+      <span class="section-title">Signal Gap-Fill (8 min)</span>
+    </div>
+    <p class="instr">Fill in the blanks with the most appropriate sequence signal from the word bank. Select your answer from each dropdown.</p>
+    <div class="word-bank">
+      <strong style="width:100%;font-size:0.78rem;color:var(--muted);margin-bottom:0.2rem;">Word Bank:</strong>
+      <span class="word-chip">first</span>
+      <span class="word-chip">once</span>
+      <span class="word-chip">while</span>
+      <span class="word-chip">as soon as</span>
+      <span class="word-chip">after that</span>
+      <span class="word-chip">finally</span>
+    </div>
+    <div class="passage-box">
+      <strong>How to Create a Strong Password</strong>
+      Creating a strong password that protects your account is simpler than most people think.
+      <select class="blank-select" id="gap1" onchange="markAnswered(this)"><option value="">— select —</option><option>first</option><option>once</option><option>while</option><option>as soon as</option><option>after that</option><option>finally</option></select>,
+      choose a minimum of twelve characters.
+      <select class="blank-select" id="gap2" onchange="markAnswered(this)"><option value="">— select —</option><option>first</option><option>once</option><option>while</option><option>as soon as</option><option>after that</option><option>finally</option></select>
+      you have decided on the length, combine uppercase and lowercase letters with numbers and at least two symbols.
+      <select class="blank-select" id="gap3" onchange="markAnswered(this)"><option value="">— select —</option><option>first</option><option>once</option><option>while</option><option>as soon as</option><option>after that</option><option>finally</option></select>
+      selecting your characters, avoid using predictable information such as birthdays or names.
+      <select class="blank-select" id="gap4" onchange="markAnswered(this)"><option value="">— select —</option><option>first</option><option>once</option><option>while</option><option>as soon as</option><option>after that</option><option>finally</option></select>
+      you have composed the password, test it with an online password strength checker.
+      <select class="blank-select" id="gap5" onchange="markAnswered(this)"><option value="">— select —</option><option>first</option><option>once</option><option>while</option><option>as soon as</option><option>after that</option><option>finally</option></select>
+      the system approves it, save it immediately in a secure password manager.
+      <select class="blank-select" id="gap6" onchange="markAnswered(this)"><option value="">— select —</option><option>first</option><option>once</option><option>while</option><option>as soon as</option><option>after that</option><option>finally</option></select>,
+      set a reminder to update the password every three months. By following these steps, you can significantly reduce the risk of unauthorized access.
+    </div>
+  </div>
+
+  <!-- Activity B -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-badge">Activity B</span>
+      <span class="section-title">Scrambled Paragraph Reconstruction (12 min)</span>
+    </div>
+    <p class="instr">The sentences below are in scrambled order. Click a sentence to select it, then click an empty slot in the "Your Order" section to place it. Build the correct logical process paragraph.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div>
+        <div style="font-size:0.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.5rem;">Sentences (click to select)</div>
+        <div class="sentence-pool" id="sentence-pool"></div>
+      </div>
+      <div>
+        <div style="font-size:0.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.5rem;">Your Order (click slot to place)</div>
+        <div class="order-slots" id="order-slots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-area">
+    <button class="btn-submit" onclick="attemptSubmit()">Submit</button>
+  </div>
+</div>
+
+<!-- Results -->
+<div id="results">
+  <div class="results-header">
+    <h1>Drills Complete ✦</h1>
+    <p style="color:var(--muted);font-size:0.9rem;" id="results-meta"></p>
+    <div class="score-circle" id="score-circle"><span id="score-pct">—</span></div>
+    <p style="color:var(--muted);font-size:0.85rem;" id="score-label"></p>
+  </div>
+  <div id="results-body"></div>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal-card">
+    <div style="font-size:2.5rem;margin-bottom:0.5rem;">📤</div>
+    <h3>Submit your answers?</h3>
+    <p>Once submitted, you cannot make changes. Review your gap-fills and sentence order.</p>
+    <div class="modal-btns">
+      <button class="btn-yes" onclick="confirmSubmit()">Yes</button>
+      <button class="btn-no" onclick="closeModal()">No</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Stars
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<70;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.setProperty('--d',(3+Math.random()*5)+'s');s.style.setProperty('--delay',(Math.random()*6)+'s');s.style.setProperty('--op',(0.3+Math.random()*0.7).toString());c.appendChild(s);}
+})();
+
+let studentName='', studentId='', cheatCount=0, timerInterval;
+let totalSeconds=20*60;
+let selectedSentence=null;
+
+// Sentences data
+const SENTENCES = [
+  { id:'G', letter:'G', text:'Registering for an online course involves a straightforward sequence of digital steps that can be completed in under fifteen minutes.' },
+  { id:'D', letter:'D', text:'First, visit the institution\'s official website and locate the \'Registration\' section on the homepage.' },
+  { id:'F', letter:'F', text:'If you do not already have an account, click \'Sign Up\' and follow the verification steps before proceeding.' },
+  { id:'A', letter:'A', text:'Once you have created an account, log in and navigate to the course catalog using the search bar.' },
+  { id:'C', letter:'C', text:'As soon as you find the course you want, click \'Enroll\' and review the course requirements and fees carefully.' },
+  { id:'E', letter:'E', text:'After that, complete the online registration form by entering your personal details and uploading any required documents.' },
+  { id:'H', letter:'H', text:'While you wait for approval, keep a copy of your registration number as proof of your enrollment application.' },
+  { id:'B', letter:'B', text:'Finally, check your registered email address for a confirmation message that contains your course schedule.' },
+];
+
+const CORRECT_ORDER = ['G','D','F','A','C','E','H','B'];
+const CORRECT_GAPS = ['first','once','while','after that','as soon as','finally'];
+
+// State
+let orderSlots = new Array(8).fill(null); // slot index -> sentence id or null
+let usedSentences = new Set();
+
+function startAssessment(){
+  studentName=document.getElementById('input-name').value.trim();
+  studentId=document.getElementById('input-id').value.trim();
+  if(!studentName||!studentId){alert('Please enter your name and student ID.');return;}
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').classList.add('show');
+  document.getElementById('student-badge').innerHTML=`<strong>${studentName}</strong> · ${studentId}`;
+  renderSentences();
+  renderSlots();
+  startTimer();
+  setupAntiCheat();
+}
+
+function renderSentences(){
+  const pool=document.getElementById('sentence-pool');
+  pool.innerHTML='';
+  // Shuffle for display
+  const shuffled=[...SENTENCES].sort(()=>Math.random()-0.5);
+  shuffled.forEach(s=>{
+    if(usedSentences.has(s.id)) return;
+    const div=document.createElement('div');
+    div.className='sentence-item'+(selectedSentence===s.id?' selected':'');
+    div.dataset.id=s.id;
+    div.innerHTML=`<div class="sent-letter">${s.letter}</div><div class="sent-text">${s.text}</div>`;
+    div.addEventListener('click',()=>selectSentence(s.id));
+    pool.appendChild(div);
+  });
+}
+
+function renderSlots(){
+  const slotsEl=document.getElementById('order-slots');
+  slotsEl.innerHTML='';
+  for(let i=0;i<8;i++){
+    const slot=document.createElement('div');
+    slot.className='order-slot'+(orderSlots[i]?' occupied':'');
+    slot.dataset.slot=i;
+    const numEl=document.createElement('div');
+    numEl.className='slot-num';
+    numEl.textContent=i+1;
+    slot.appendChild(numEl);
+    if(orderSlots[i]){
+      const sent=SENTENCES.find(s=>s.id===orderSlots[i]);
+      const textEl=document.createElement('div');
+      textEl.style.cssText='font-size:0.82rem;line-height:1.5;flex:1;';
+      textEl.textContent=`[${sent.letter}] ${sent.text.substring(0,60)}...`;
+      const rm=document.createElement('span');
+      rm.className='slot-remove';
+      rm.textContent='✕';
+      rm.addEventListener('click',e=>{e.stopPropagation();removeFromSlot(i);});
+      slot.appendChild(textEl);
+      slot.appendChild(rm);
+    } else {
+      const ph=document.createElement('div');
+      ph.style.cssText='font-size:0.8rem;color:var(--muted);';
+      ph.textContent='Click to place selected sentence';
+      slot.appendChild(ph);
+    }
+    slot.addEventListener('click',()=>placeInSlot(i));
+    slotsEl.appendChild(slot);
+  }
+}
+
+function selectSentence(id){
+  selectedSentence=selectedSentence===id?null:id;
+  renderSentences();
+}
+
+function placeInSlot(i){
+  if(!selectedSentence) return;
+  if(orderSlots[i]){ usedSentences.delete(orderSlots[i]); }
+  orderSlots[i]=selectedSentence;
+  usedSentences.add(selectedSentence);
+  selectedSentence=null;
+  renderSentences();
+  renderSlots();
+}
+
+function removeFromSlot(i){
+  if(orderSlots[i]){ usedSentences.delete(orderSlots[i]); orderSlots[i]=null; }
+  renderSentences();
+  renderSlots();
+}
+
+function markAnswered(el){ el.classList.add('answered'); }
+
+function startTimer(){
+  const el=document.getElementById('timer');
+  timerInterval=setInterval(()=>{
+    totalSeconds--;
+    const m=Math.floor(totalSeconds/60),s=totalSeconds%60;
+    el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.className='timer-box';
+    if(totalSeconds<=300)el.classList.add('warning');
+    if(totalSeconds<=60)el.classList.add('danger');
+    if(totalSeconds<=0){clearInterval(timerInterval);confirmSubmit();}
+  },1000);
+}
+
+function setupAntiCheat(){
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&document.getElementById('app').classList.contains('show')&&!document.getElementById('results').classList.contains('show')){
+      cheatCount++;
+      document.getElementById('cheat-count').textContent=`Violation #${cheatCount}`;
+      document.getElementById('cheat-overlay').classList.add('show');
+    }
+  });
+  window.addEventListener('blur',()=>{
+    if(document.getElementById('app').classList.contains('show')&&!document.getElementById('results').classList.contains('show')){
+      cheatCount++;
+      document.getElementById('cheat-count').textContent=`Violation #${cheatCount}`;
+      document.getElementById('cheat-overlay').classList.add('show');
+    }
+  });
+}
+
+function dismissCheat(){document.getElementById('cheat-overlay').classList.remove('show');}
+
+function allAnswered(){
+  const gaps=['gap1','gap2','gap3','gap4','gap5','gap6'];
+  const gapsFilled=gaps.every(id=>document.getElementById(id).value!=='');
+  const slotsFilled=orderSlots.every(s=>s!==null);
+  return gapsFilled&&slotsFilled;
+}
+
+function attemptSubmit(){
+  if(!allAnswered()){document.getElementById('warn-banner').classList.add('show');return;}
+  document.getElementById('warn-banner').classList.remove('show');
+  document.getElementById('confirm-modal').classList.add('show');
+}
+
+function closeModal(){document.getElementById('confirm-modal').classList.remove('show');}
+
+function confirmSubmit(){
+  closeModal();
+  clearInterval(timerInterval);
+  const data=collectData();
+  submitToSheets(data);
+  showResults(data);
+}
+
+function collectData(){
+  return {
+    studentName,studentId,
+    timestamp:new Date().toISOString(),
+    cheatCount,
+    gaps:{
+      g1:document.getElementById('gap1').value,
+      g2:document.getElementById('gap2').value,
+      g3:document.getElementById('gap3').value,
+      g4:document.getElementById('gap4').value,
+      g5:document.getElementById('gap5').value,
+      g6:document.getElementById('gap6').value,
+    },
+    order:[...orderSlots]
+  };
+}
+
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwpUrSLGzKaH9mRJqAo0w1K1QrmtBcrj8dPUN2KfO_CQilwqHFtgGNikskja-uDX-Bh/exec';
+
+async function submitToSheets(data){
+  try{
+    await fetch(SHEET_URL,{
+      method:'POST',mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        sheet:'SignalDrills',
+        name:data.studentName,id:data.studentId,timestamp:data.timestamp,
+        cheatViolations:data.cheatCount,
+        gap1:data.gaps.g1,gap2:data.gaps.g2,gap3:data.gaps.g3,
+        gap4:data.gaps.g4,gap5:data.gaps.g5,gap6:data.gaps.g6,
+        order:data.order.join(',')
+      })
+    });
+  }catch(e){console.warn('Sheet error:',e);}
+}
+
+function showResults(data){
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('results').classList.add('show');
+
+  // Score gaps
+  const gapAnswers=[data.gaps.g1,data.gaps.g2,data.gaps.g3,data.gaps.g4,data.gaps.g5,data.gaps.g6];
+  // Accept alternatives
+  const ACCEPTED=[
+    ['first'],
+    ['once'],
+    ['while'],
+    ['after that','once'],
+    ['as soon as','once'],
+    ['finally']
+  ];
+  let gapScore=0;
+  const gapResults=gapAnswers.map((a,i)=>{
+    const ok=ACCEPTED[i].includes(a.toLowerCase());
+    if(ok)gapScore++;
+    return{answer:a,correct:ok,accepts:ACCEPTED[i]};
+  });
+
+  // Score order
+  let orderScore=0;
+  data.order.forEach((id,i)=>{if(id===CORRECT_ORDER[i])orderScore++;});
+
+  const total=Math.round((gapScore/6*50)+(orderScore/8*50));
+  document.getElementById('results-meta').textContent=`${data.studentName} · ${data.studentId} · Submitted ${new Date().toLocaleTimeString()}`;
+  const circle=document.getElementById('score-circle');
+  circle.style.setProperty('--pct',total+'%');
+  document.getElementById('score-pct').textContent=total+'%';
+  document.getElementById('score-label').textContent=total>=80?'🌟 Excellent!':total>=60?'👍 Good job!':'📖 Keep practising!';
+
+  let html='';
+
+  // Gap fill results
+  html+=`<div class="result-item"><div class="result-item-header"><div class="result-badge ${gapScore>=5?'correct':gapScore>=3?'partial':'incorrect'}">${gapScore}/6</div><div class="result-label"><strong>Activity A — Gap-Fill</strong></div></div>`;
+  const gapLabels=['Blank 1','Blank 2','Blank 3','Blank 4','Blank 5','Blank 6'];
+  gapResults.forEach((r,i)=>{
+    html+=`<div style="display:flex;align-items:center;gap:0.6rem;margin:0.4rem 0;font-size:0.85rem;">
+      <span style="color:${r.correct?'var(--success)':'var(--error)'}">${r.correct?'✓':'✗'}</span>
+      <span style="color:var(--muted)">${gapLabels[i]}:</span>
+      <span><strong>${r.answer}</strong></span>
+      ${!r.correct?`<span style="color:var(--success);font-size:0.8rem;">→ ${r.accepts[0]}</span>`:''}
+    </div>`;
+  });
+  html+=`<div class="correct-ans"><strong>Full correct sequence:</strong> first → once → while → after that → as soon as → finally</div></div>`;
+
+  // Order results
+  html+=`<div class="result-item"><div class="result-item-header"><div class="result-badge ${orderScore>=7?'correct':orderScore>=4?'partial':'incorrect'}">${orderScore}/8</div><div class="result-label"><strong>Activity B — Paragraph Reconstruction</strong></div></div>`;
+  data.order.forEach((id,i)=>{
+    const sent=SENTENCES.find(s=>s.id===id);
+    const ok=id===CORRECT_ORDER[i];
+    html+=`<div style="display:flex;align-items:flex-start;gap:0.7rem;margin:0.4rem 0;font-size:0.83rem;padding:0.4rem;background:${ok?'rgba(46,204,142,0.08)':'rgba(239,85,85,0.08)'};border-radius:8px;">
+      <span style="color:${ok?'var(--success)':'var(--error)'};flex-shrink:0">${ok?'✓':'✗'} ${i+1}.</span>
+      <span>[${sent?sent.letter:'?'}] ${sent?sent.text.substring(0,70)+'...':'(empty)'}</span>
+      ${!ok?`<span style="color:var(--success);font-size:0.75rem;margin-left:auto;flex-shrink:0">should be [${CORRECT_ORDER[i]}]</span>`:''}
+    </div>`;
+  });
+  html+=`<div class="correct-ans"><strong>Correct order:</strong> G → D → F → A → C → E → H → B<br><em style="font-size:0.8rem;">Topic sentence first, then registration steps in logical order, ending with confirmation.</em></div></div>`;
+
+  if(data.cheatCount>0){
+    html+=`<div class="result-item" style="border-color:rgba(239,85,85,0.4);"><div style="color:var(--error);font-size:0.85rem;">⚠️ <strong>${data.cheatCount} tab-switch violation(s)</strong> recorded.</div></div>`;
+  }
+
+  document.getElementById('results-body').innerHTML=html;
+}
+</script>
+</body>
+</html>
